@@ -4,6 +4,7 @@ import { calculateContribution, calculateFoodCostPercentage } from '../../domain
 import { useScenario } from '../../state/useScenario'
 import { menuCategories, type MenuItem } from '../../types/scenario'
 import { formatMoney, formatPercent } from '../../utils/format'
+import { MenuPdfImporter } from './MenuPdfImporter'
 
 function makeMenuItem(): MenuItem { return { id: `${Date.now()}-${Math.random()}`, name: 'New menu item', category: 'Entrée', priceCents: 1200, ingredientCostCents: 400, servingsPerDay: 20 } }
 
@@ -12,6 +13,7 @@ export function MenuPage() {
   const update = <K extends keyof MenuItem>(id: string, key: K, value: MenuItem[K]) => setMenu(scenario.menu.map((item) => item.id === id ? { ...item, [key]: value } : item))
   return <><PageHeader kicker="Lesson 02 · Price the plate" title="Build your menu">A selling price must first pay for ingredients before it can help cover labor and overhead.</PageHeader>
     <section className="paper-panel"><div className="section-heading"><span>02</span><div><h2>Menu economics</h2><p>All calculations use integer cents through the shared calculation engine.</p></div><button className="button secondary" disabled={scenario.locked} onClick={() => setMenu([...scenario.menu, makeMenuItem()])}>+ Add menu item</button></div>
+      <MenuPdfImporter locked={scenario.locked} onAddItems={(items) => setMenu([...scenario.menu, ...items])} />
       <div className="menu-editor">{scenario.menu.map((item) => {
         const contribution = calculateContribution(item.priceCents, item.ingredientCostCents)
         const foodCost = calculateFoodCostPercentage(item.ingredientCostCents, item.priceCents)
